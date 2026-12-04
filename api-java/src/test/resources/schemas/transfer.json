@@ -1,0 +1,14 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "type": "object",
+  "required": ["id", "fromAccountId", "toAccountId", "amountCents", "status", "createdAt"],
+  "additionalProperties": false,
+  "properties": {
+    "id": { "type": "string" },
+    "fromAccountId": { "type": "string" },
+    "toAccountId": { "type": "string" },
+    "amountCents": { "type": "integer", "minimum": 1 },
+    "status": { "enum": ["PENDING", "PAID"] },
+    "createdAt": { "type": "string" }
+  }
+}

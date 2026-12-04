@@ -1,0 +1,69 @@
+name: Nightly regression
+
+# Full suite every night (and on demand): Playwright UI + API tests, then the Java API suites.
+on:
+  schedule:
+    - cron: '0 3 * * *' # 03:00 UTC daily
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  playwright:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      CI: true
+      JWT_SECRET: ${{ secrets.JWT_SECRET }}
+      DEMO_PASSWORD: ${{ secrets.DEMO_PASSWORD }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - name: Full regression (smoke + regression, UI + API)
+        run: npx playwright test
+      - name: Regenerate traceability matrix
+        if: always()
+        run: npm run traceability
+      - name: Publish reports
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: playwright-reports
+          path: |
+            playwright-report/
+            test-results/junit.xml
+            docs/traceability.md
+          retention-days: 30
+
+  java-api:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      JWT_SECRET: ${{ secrets.JWT_SECRET }}
+      DEMO_PASSWORD: ${{ secrets.DEMO_PASSWORD }}
+      DB_PATH: data/java.db
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with: { node-version: 22, cache: npm }
+      - uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3 # v4
+        with: { distribution: temurin, java-version: 21, cache: maven }
+      - run: npm ci
+      - name: Start the demo app
+        run: |
+          nohup npm start > app.log 2>&1 &
+          for i in $(seq 1 30); do curl -sf http://localhost:3100/health && exit 0; sleep 1; done
+          cat app.log; exit 1
+      - name: REST Assured + Karate
+        run: mvn -B -f api-java/pom.xml test
+      - name: Publish reports
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: java-api-reports
+          path: api-java/target/surefire-reports/
+          retention-days: 30

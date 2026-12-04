@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><title>Transfer - Demo Invest</title><link rel="stylesheet" href="/style.css"></head>
+<body>
+  <p class="banner">Demo system. Fake data only. Not a real financial service.</p>
+  <h1>Transfer money</h1>
+  <form id="transfer-form">
+    <label for="from">From account</label>
+    <select id="from" name="from"></select>
+    <label for="to">To account ID</label>
+    <input id="to" name="to" required>
+    <label for="amount">Amount (USD)</label>
+    <input id="amount" name="amount" inputmode="decimal" placeholder="25.00" required>
+    <button type="submit">Send transfer</button>
+  </form>
+  <p id="error" class="error" role="alert" hidden></p>
+  <p id="status-line" hidden>Status: <strong id="status" data-testid="transfer-status"></strong></p>
+  <p><a href="/account.html">Back to accounts</a></p>
+  <script type="module" src="/js/transfer.js"></script>
+</body>
+</html>
