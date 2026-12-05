@@ -9,7 +9,7 @@ function required(name: string): string {
 
 export const env = {
   baseUrl: `http://localhost:${process.env.PORT ?? 3100}`,
-  dbPath: process.env.DB_PATH ?? 'data/app.db',
+  dbPath: process.env.DB_PATH ?? 'data/test.db',
   demoPassword: required('DEMO_PASSWORD'),
 };
 
